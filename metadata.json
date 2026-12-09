@@ -1,0 +1,6 @@
+{
+  "name": "Pinkora PDF",
+  "description": "Scan documents, convert gallery photos to multipage PDFs, edit and crop pages, and save or share locally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Pinkora PDF</string>
+    <string name="app_tagline">Scan. Create. Save. Share.</string>
+    <string name="hero_heading">Your Documents, Perfectly Organized</string>
+    <string name="hero_subtitle">Scan documents and create PDFs in seconds.</string>
+    <string name="action_scan_document">Scan Document</string>
+    <string name="action_gallery_to_pdf">Gallery to PDF</string>
+    <string name="action_create_pdf">Create PDF</string>
+    <string name="action_my_pdfs">My PDFs</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_my_files">My Files</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+    <string name="empty_recent_title">No PDFs yet</string>
+    <string name="empty_recent_subtitle">Scan a paper document or pick photos from your gallery to create your first PDF.</string>
+    <string name="create_first_pdf">Create your first PDF</string>
+    <string name="camera_permission_rationale">Camera access is needed to scan physical documents with live edge alignment.</string>
+    <string name="camera_permission_denied">Camera permission was denied. You can grant it in app settings or import images from Gallery instead.</string>
+</resources>

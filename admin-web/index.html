@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinkora PDF Admin Console</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="logo-badge">P</div>
+      <h1>Pinkora PDF Admin</h1>
+      <p class="subtitle">Authorized Administrator Access Only</p>
+      <p class="hint">Sign in with verified Google account <strong>smartprintableofficial@gmail.com</strong>.</p>
+      <button id="googleSignInBtn" class="btn btn-primary full-width">Sign in with Google</button>
+      <div id="authError" class="alert hidden"></div>
+    </div>
+  </div>
+
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-badge small">P</div>
+        <div>
+          <div class="brand-name">Pinkora PDF</div>
+          <div class="brand-sub">Admin Control Panel</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navTabs">
+        <button class="nav-item active" data-tab="overview">Overview</button>
+        <button class="nav-item" data-tab="payments">Payment Requests <span id="pendingBadge" class="pill hidden">0</span></button>
+        <button class="nav-item" data-tab="payconfig">UPI &amp; QR Settings</button>
+        <button class="nav-item" data-tab="plans">Subscription Plans</button>
+        <button class="nav-item" data-tab="users">Users &amp; Plans</button>
+        <button class="nav-item" data-tab="features">Features &amp; Ads</button>
+        <button class="nav-item" data-tab="support">Support Inbox <span id="openTicketsBadge" class="pill hidden">0</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="adminEmailLabel" class="admin-email"></div>
+        <button id="signOutBtn" class="btn btn-outline full-width">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="pageTitle">Overview</h2>
+        <div class="topbar-actions">
+          <button id="seedDefaultsBtn" class="btn btn-outline">Seed Default Plans &amp; Config</button>
+          <span id="statusToast" class="toast hidden"></span>
+        </div>
+      </header>
+
+      <!-- Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card"><span class="stat-label">Total Users</span><strong id="statUsers">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Active Premium</span><strong id="statPremium">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Pending Payments</span><strong id="statPending">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Open Support Tickets</span><strong id="statTickets">0</strong></div>
+        </div>
+        <div class="card">
+          <h3>Live System Status</h3>
+          <p class="muted">Connected to Firebase Project <code>gen-lang-client-0893209351</code> • Named Firestore Database <code>ai-studio-android-pinkorap-2aa5147e-073c-41b6-933a-b9c3d554a637</code>.</p>
+          <p class="muted">Ads Default Policy: <strong>Disabled (Ad-Free)</strong> unless toggled ON under <em>Features &amp; Ads</em>.</p>
+        </div>
+      </section>
+
+      <!-- Payment Requests -->
+      <section id="tab-payments" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h3>Manual UPI Payment Requests</h3>
+            <select id="paymentFilter">
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All</option>
+            </select>
+          </div>
+          <div id="paymentsTableContainer" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- Payment Config -->
+      <section id="tab-payconfig" class="tab-panel">
+        <form id="paymentConfigForm" class="card form-stack">
+          <h3>UPI &amp; Payment QR Settings</h3>
+          <label>Payee / Business Name
+            <input type="text" id="cfgPayeeName" required placeholder="Pinkora PDF" />
+          </label>
+          <label>UPI ID
+            <input type="text" id="cfgUpiId" placeholder="yourname@okaxis" />
+          </label>
+          <label>QR Code Image URL (HTTPS or uploaded data URL)
+            <input type="text" id="cfgQrUrl" placeholder="https://..." />
+          </label>
+          <label>Or Upload QR Image from Computer (auto-compressed &lt; 250KB)
+            <input type="file" id="cfgQrFileInput" accept="image/*" />
+          </label>
+          <div id="cfgQrPreviewWrap" class="qr-preview hidden">
+            <img id="cfgQrPreviewImg" alt="UPI QR Preview" />
+          </div>
+          <label>Checkout Instructions
+            <textarea id="cfgInstructions" rows="3"></textarea>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="cfgPaymentEnabled" checked /> Enable Manual UPI Checkout
+          </label>
+          <button type="submit" class="btn btn-primary">Save Payment Settings</button>
+        </form>
+      </section>
+
+      <!-- Plans -->
+      <section id="tab-plans" class="tab-panel">
+        <div class="two-col">
+          <form id="planForm" class="card form-stack">
+            <h3>Create / Update Plan</h3>
+            <label>Plan ID (slug)
+              <input type="text" id="planId" required placeholder="monthly_pro" />
+            </label>
+            <label>Display Name
+              <input type="text" id="planName" required placeholder="Monthly Pro" />
+            </label>
+            <div class="row-gap">
+              <label>Price
+                <input type="number" id="planPrice" required step="1" />
+              </label>
+              <label>Original Price
+                <input type="number" id="planOriginalPrice" step="1" />
+              </label>
+            </div>
+            <div class="row-gap">
+              <label>Duration Days (36500 = Lifetime)
+                <input type="number" id="planDurationDays" required value="30" />
+              </label>
+              <label>Sort Order
+                <input type="number" id="planSortOrder" value="1" />
+              </label>
+            </div>
+            <label>Badge Label
+              <input type="text" id="planBadge" placeholder="Best Value" />
+            </label>
+            <label>Features (one per line)
+              <textarea id="planFeatures" rows="4" placeholder="Unlimited Pages&#10;OCR &amp; Signatures&#10;No Ads"></textarea>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="planIsActive" checked /> Plan Active
+            </label>
+            <button type="submit" class="btn btn-primary">Save Plan</button>
+          </form>
+
+          <div class="card">
+            <h3>Existing Plans</h3>
+            <div id="plansListContainer" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="tab-users" class="tab-panel">
+        <div class="card">
+          <div class="row-between">
+            <h3>Registered Users</h3>
+            <input type="search" id="userSearchInput" placeholder="Filter by email or name..." />
+          </div>
+          <div id="usersListContainer" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- Features & Announcements -->
+      <section id="tab-features" class="tab-panel">
+        <div class="two-col">
+          <form id="featuresForm" class="card form-stack">
+            <h3>Remote Feature Flags</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="featAdsEnabled" /> Enable Ads for Free Users (Default OFF)
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="featMaintenanceMode" /> Maintenance Mode Banner
+            </label>
+            <label>Maintenance Message
+              <input type="text" id="featMaintenanceMsg" placeholder="Scheduled update..." />
+            </label>
+            <div class="row-gap">
+              <label>Free Max Pages / PDF
+                <input type="number" id="featFreeMaxPages" value="5" />
+              </label>
+              <label>Free Scans / Day
+                <input type="number" id="featFreeMaxScans" value="10" />
+              </label>
+            </div>
+            <label>Free Max Merge Files
+              <input type="number" id="featFreeMaxMerge" value="2" />
+            </label>
+            <button type="submit" class="btn btn-primary">Save Feature Flags</button>
+          </form>
+
+          <form id="announcementForm" class="card form-stack">
+            <h3>Home Screen Announcement</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="annEnabled" /> Show Announcement on Home
+            </label>
+            <label>Title
+              <input type="text" id="annTitle" placeholder="Diwali Pro Offer" />
+            </label>
+            <label>Message
+              <textarea id="annMessage" rows="3" placeholder="Get 50% off Annual Premium!"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Save Announcement</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Support Inbox -->
+      <section id="tab-support" class="tab-panel">
+        <div class="card">
+          <h3>User Support &amp; Feedback Inbox</h3>
+          <div id="supportListContainer" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

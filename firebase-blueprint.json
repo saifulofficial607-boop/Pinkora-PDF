@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered Pinkora PDF user account, subscription state, and usage counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "plan": { "type": "string", "enum": ["free", "premium"] },
+        "premiumPlanId": { "type": "string" },
+        "premiumUntil": { "type": "string", "format": "date-time" },
+        "dailyScanCount": { "type": "integer" },
+        "lastScanDate": { "type": "string" },
+        "preferredLanguage": { "type": "string" },
+        "ocrLanguage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "plan", "createdAt", "updatedAt"]
+    },
+    "CloudDoc": {
+      "title": "CloudDoc",
+      "description": "Cloud-synced PDF document metadata and bookmarks for Premium users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "pageCount": { "type": "integer" },
+        "sizeBytes": { "type": "integer" },
+        "folderName": { "type": "string" },
+        "isFavorite": { "type": "boolean" },
+        "bookmarks": { "type": "array", "items": { "type": "integer" } },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "pageCount", "sizeBytes", "createdAt", "updatedAt"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Subscription plan configured from the Web Admin Panel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "currency": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "badge": { "type": "string" },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "price", "currency", "durationDays", "isActive"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Remote configuration documents for payment QR/UPI, feature flags, ads toggle, and announcements.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string" },
+        "payeeName": { "type": "string" },
+        "qrImageUrl": { "type": "string" },
+        "paymentEnabled": { "type": "boolean" },
+        "instructions": { "type": "string" },
+        "adsEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "minAppVersion": { "type": "integer" },
+        "freeMaxPagesPerDoc": { "type": "integer" },
+        "freeMaxScansPerDay": { "type": "integer" },
+        "freeMaxMergeFiles": { "type": "integer" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Manual UPI/QR payment submission awaiting or reviewed by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "utr": { "type": "string" },
+        "payerName": { "type": "string" },
+        "payerPhone": { "type": "string" },
+        "screenshotPreviewBase64": { "type": "string" },
+        "screenshotUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "planName", "amount", "currency", "utr", "status", "createdAt", "updatedAt"]
+    },
+    "UsedUtr": {
+      "title": "UsedUtr",
+      "description": "Atomic unique index document keyed by normalized UTR to prevent duplicate payment submissions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requestId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requestId", "createdAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "In-app user feedback and support tickets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "category": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "database": "ai-studio-android-pinkorap-2aa5147e-073c-41b6-933a-b9c3d554a637",
+    "collections": {
+      "users/{userId}": {
+        "schema": "#/entities/User",
+        "description": "User profiles and subscription status."
+      },
+      "users/{userId}/cloud_docs/{docId}": {
+        "schema": "#/entities/CloudDoc",
+        "description": "Cloud backup metadata per user."
+      },
+      "plans/{planId}": {
+        "schema": "#/entities/Plan",
+        "description": "Active subscription plans."
+      },
+      "app_config/{configId}": {
+        "schema": "#/entities/AppConfig",
+        "description": "Payment QR/UPI, feature flags, and announcements."
+      },
+      "payment_requests/{requestId}": {
+        "schema": "#/entities/PaymentRequest",
+        "description": "Manual UPI payment requests."
+      },
+      "used_utrs/{utrKey}": {
+        "schema": "#/entities/UsedUtr",
+        "description": "Duplicate UTR prevention registry."
+      },
+      "support_messages/{messageId}": {
+        "schema": "#/entities/SupportMessage",
+        "description": "User feedback and support inbox."
+      }
+    }
+  }
+}

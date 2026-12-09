@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="pinkora_pdfs" path="pdfs/" />
+    <files-path name="pinkora_thumbs" path="thumbnails/" />
+    <cache-path name="pinkora_cache" path="." />
+</paths>
